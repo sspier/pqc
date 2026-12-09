@@ -1,0 +1,4 @@
+pqc.kafka.connect.PqcEncrypt$Key
+pqc.kafka.connect.PqcEncrypt$Value
+pqc.kafka.connect.PqcDecrypt$Key
+pqc.kafka.connect.PqcDecrypt$Value
