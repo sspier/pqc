@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.apache.kafka.common.config.AbstractConfig;
 import org.apache.kafka.common.config.ConfigDef;
+import org.apache.kafka.connect.components.Versioned;
 import org.apache.kafka.connect.connector.ConnectRecord;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.errors.DataException;
@@ -28,7 +29,7 @@ import pqc.kafka.core.PqcException;
  *   <li>null (tombstones): passed through unchanged.</li>
  * </ul>
  */
-public abstract class PqcEncrypt<R extends ConnectRecord<R>> implements Transformation<R> {
+public abstract class PqcEncrypt<R extends ConnectRecord<R>> implements Transformation<R>, Versioned {
 
     public static final String PUBLIC_KEY_PATH_CONFIG = "public.key.path";
     public static final String PUBLIC_KEY_PEM_CONFIG = "public.key.pem";
@@ -76,6 +77,11 @@ public abstract class PqcEncrypt<R extends ConnectRecord<R>> implements Transfor
             throw new DataException("PQC encryption failed for record in topic " + record.topic() + ": " + e.getMessage(), e);
         }
         return newRecord(record, Schema.OPTIONAL_BYTES_SCHEMA, envelope);
+    }
+
+    @Override
+    public String version() {
+        return Version.get();
     }
 
     @Override

@@ -148,6 +148,16 @@ class PqcTransformTest {
     }
 
     @Test
+    void reportsProjectVersion() {
+        String expected = System.getProperty("pqc.expected.version");
+        assertTrue(expected != null && !expected.isBlank(), "pqc.expected.version not set by the build");
+        assertEquals(expected, new PqcEncrypt.Value<SourceRecord>().version());
+        assertEquals(expected, new PqcEncrypt.Key<SourceRecord>().version());
+        assertEquals(expected, new PqcDecrypt.Value<SourceRecord>().version());
+        assertEquals(expected, new PqcDecrypt.Key<SourceRecord>().version());
+    }
+
+    @Test
     void configValidation() {
         PqcEncrypt<SourceRecord> e = new PqcEncrypt.Value<>();
         assertThrows(ConfigException.class, () -> e.configure(Map.of()));
