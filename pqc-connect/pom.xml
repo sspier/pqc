@@ -44,7 +44,7 @@
 
   <properties>
     <!-- Kafka image the integration test runs Connect on; override with -Dpqc.it.kafkaImage=apache/kafka:4.1.0 -->
-    <pqc.it.kafkaImage>apache/kafka:3.9.0</pqc.it.kafkaImage>
+    <pqc.it.kafkaImage>apache/kafka:3.9.1</pqc.it.kafkaImage>
     <!-- Set -DskipITs to skip the Docker-based integration test. -->
     <skipITs>false</skipITs>
   </properties>

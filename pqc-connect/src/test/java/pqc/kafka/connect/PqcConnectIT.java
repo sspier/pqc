@@ -61,7 +61,7 @@ import pqc.kafka.core.PqcKeys;
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PqcConnectIT {
-    private static final String KAFKA_IMAGE = System.getProperty("pqc.it.kafkaImage", "apache/kafka:3.9.0");
+    private static final String KAFKA_IMAGE = System.getProperty("pqc.it.kafkaImage", "apache/kafka:3.9.1");
     private static final String EXPECTED_VERSION = System.getProperty("pqc.expected.version");
     private static final Duration TIMEOUT = Duration.ofSeconds(90);
 
