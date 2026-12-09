@@ -96,7 +96,8 @@ class PqcConnectIT {
         kafka = new KafkaContainer(KAFKA_IMAGE)
                 .withNetwork(network)
                 .withNetworkAliases("kafka")
-                .withListener("kafka:19092");
+                .withListener("kafka:19092")
+                .withLogConsumer(frame -> System.out.print("[kafka] " + frame.getUtf8String()));
         kafka.start();
 
         String worker = String.join("\n",
@@ -131,6 +132,7 @@ class PqcConnectIT {
                 .withCopyToContainer(Transferable.of(wrongKey.privateKey().toPem()), "/opt/keys/wrong.key.pem")
                 .withCopyToContainer(Transferable.of(String.join("\n", LINES) + "\n"), "/tmp/input.txt")
                 .withCommand("/opt/kafka/bin/connect-distributed.sh", "/tmp/worker.properties")
+                .withLogConsumer(frame -> System.out.print("[connect] " + frame.getUtf8String()))
                 .withExposedPorts(8083)
                 .waitingFor(Wait.forHttp("/connectors").forPort(8083).forStatusCode(200)
                         .withStartupTimeout(Duration.ofMinutes(3)));
