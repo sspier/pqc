@@ -118,7 +118,8 @@ class PqcConnectIT {
                 "offset.flush.interval.ms=1000",
                 "listeners=http://0.0.0.0:8083",
                 "rest.advertised.host.name=connect",
-                "plugin.path=/opt/plugins",
+                // /tmp/plugins/file gets Kafka's own FileStream connectors (see the command below).
+                "plugin.path=/opt/plugins,/tmp/plugins",
                 // Only plugins with a ServiceLoader manifest are found: proves ours is correct.
                 "plugin.discovery=service_load",
                 "");
@@ -135,7 +136,11 @@ class PqcConnectIT {
                 .withCopyToContainer(Transferable.of(goodKey.privateKey().toPem()), "/opt/keys/good.key.pem")
                 .withCopyToContainer(Transferable.of(wrongKey.privateKey().toPem()), "/opt/keys/wrong.key.pem")
                 .withCopyToContainer(Transferable.of(String.join("\n", LINES) + "\n"), "/tmp/input.txt")
-                .withCommand("/opt/kafka/bin/connect-distributed.sh", "/tmp/worker.properties")
+                // kafka-run-class.sh deliberately leaves connect-file-*.jar off the classpath, so install
+                // the FileStream connectors as a plugin before starting the worker.
+                .withCommand("sh", "-c", "mkdir -p /tmp/plugins/file"
+                        + " && cp /opt/kafka/libs/connect-file-*.jar /tmp/plugins/file/"
+                        + " && exec /opt/kafka/bin/connect-distributed.sh /tmp/worker.properties")
                 .withLogConsumer(frame -> System.out.print("[connect] " + frame.getUtf8String()))
                 .withExposedPorts(8083)
                 .waitingFor(Wait.forHttp("/connectors").forPort(8083).forStatusCode(200)
