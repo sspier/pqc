@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Never commit key material.
+*.pem
+!**/src/test/resources/**/*.pem
