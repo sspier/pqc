@@ -35,10 +35,73 @@
       <artifactId>junit-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers-kafka</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
+  <properties>
+    <!-- Kafka image the integration test runs Connect on; override with -Dpqc.it.kafkaImage=apache/kafka:4.1.0 -->
+    <pqc.it.kafkaImage>apache/kafka:3.9.0</pqc.it.kafkaImage>
+    <!-- Set -DskipITs to skip the Docker-based integration test. -->
+    <skipITs>false</skipITs>
+  </properties>
+
   <build>
+    <resources>
+      <!-- Stamp the project version into the plugin (reported by Connect via Versioned). -->
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+        <includes>
+          <include>pqc-connect-version.properties</include>
+        </includes>
+      </resource>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>false</filtering>
+        <excludes>
+          <exclude>pqc-connect-version.properties</exclude>
+        </excludes>
+      </resource>
+    </resources>
+
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <pqc.expected.version>${project.version}</pqc.expected.version>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!--
+          Runs *IT classes after `package`, against the shaded plugin jar, in a real Kafka Connect
+          worker started with Testcontainers. Requires Docker.
+        -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <skipITs>${skipITs}</skipITs>
+          <systemPropertyVariables>
+            <pqc.connect.jar>${project.build.directory}/${project.build.finalName}.jar</pqc.connect.jar>
+            <pqc.expected.version>${project.version}</pqc.expected.version>
+            <pqc.it.kafkaImage>${pqc.it.kafkaImage}</pqc.it.kafkaImage>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
       <plugin>
         <!-- Produces one self-contained plugin jar (core + Bouncy Castle) to drop into plugin.path. -->
         <groupId>org.apache.maven.plugins</groupId>

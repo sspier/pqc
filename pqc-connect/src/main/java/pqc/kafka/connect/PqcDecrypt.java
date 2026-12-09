@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.apache.kafka.common.config.AbstractConfig;
 import org.apache.kafka.common.config.ConfigDef;
+import org.apache.kafka.connect.components.Versioned;
 import org.apache.kafka.connect.connector.ConnectRecord;
 import org.apache.kafka.connect.data.Schema;
 import org.apache.kafka.connect.data.SchemaAndValue;
@@ -23,7 +24,7 @@ import pqc.kafka.core.PqcException;
  * ({@code PqcDecrypt$Key}) and restores its original type and schema. Use {@code ByteArrayConverter}
  * for the encrypted side.
  */
-public abstract class PqcDecrypt<R extends ConnectRecord<R>> implements Transformation<R> {
+public abstract class PqcDecrypt<R extends ConnectRecord<R>> implements Transformation<R>, Versioned {
 
     public static final String PRIVATE_KEY_PATHS_CONFIG = "private.key.paths";
     public static final String PRIVATE_KEY_PEM_CONFIG = "private.key.pem";
@@ -92,6 +93,11 @@ public abstract class PqcDecrypt<R extends ConnectRecord<R>> implements Transfor
                 throw new DataException("unknown content type " + ContentType.name(payload.contentType())
                         + " in PQC envelope from topic " + record.topic());
         }
+    }
+
+    @Override
+    public String version() {
+        return Version.get();
     }
 
     @Override

@@ -50,7 +50,19 @@ Requires JDK 17+. The Maven wrapper downloads Maven itself.
 
 ```bash
 ./mvnw verify       # build and run all tests  (Windows: mvnw.cmd verify)
+./mvnw verify -DskipITs                                   # unit tests only
+./mvnw verify -pl pqc-connect -am -Dpqc.it.kafkaImage=apache/kafka:4.1.0   # integration test on another Kafka version
 ```
+
+`verify` also runs `PqcConnectIT`, an integration test that uses Testcontainers and needs Docker.
+It starts a real Kafka broker and a Kafka Connect worker (distributed mode), installs the shaded
+plugin jar, and creates connectors through the REST API. It then checks that:
+- the worker finds all four transforms with the right version;
+- encrypted topics contain only envelopes;
+- the sinks receive the original strings and Structs;
+- a sink with the wrong key sends every record to its DLQ.
+
+Without Docker the test is skipped locally, but it fails when `CI` is set.
 
 ## CLI
 
