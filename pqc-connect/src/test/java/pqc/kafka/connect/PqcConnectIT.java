@@ -92,16 +92,20 @@ class PqcConnectIT {
         goodKey = PqcKeys.generate(KemAlgorithm.ML_KEM_768);
         wrongKey = PqcKeys.generate(KemAlgorithm.ML_KEM_768);
 
+        System.out.println("[it] docker host address: " + DockerClientFactory.instance().dockerHostIpAddress());
         network = Network.newNetwork();
+        // KafkaContainer advertises BROKER://<container hostname>:9093 for in-network clients;
+        // pinning the hostname to the network alias makes that kafka:9093 for the Connect worker.
         kafka = new KafkaContainer(KAFKA_IMAGE)
                 .withNetwork(network)
                 .withNetworkAliases("kafka")
-                .withListener("kafka:19092")
+                .withCreateContainerCmdModifier(cmd -> cmd.withHostName("kafka"))
                 .withLogConsumer(frame -> System.out.print("[kafka] " + frame.getUtf8String()));
         kafka.start();
+        System.out.println("[it] kafka bootstrap for host clients: " + kafka.getBootstrapServers());
 
         String worker = String.join("\n",
-                "bootstrap.servers=kafka:19092",
+                "bootstrap.servers=kafka:9093",
                 "group.id=pqc-it",
                 "config.storage.topic=_connect-configs",
                 "offset.storage.topic=_connect-offsets",
